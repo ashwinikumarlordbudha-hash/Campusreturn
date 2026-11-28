@@ -1,0 +1,76 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}[hidden]{display:none!important}</style>
+<title>CampusReturn</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap">
+<style>
+/* single warm theme: orange banner, yellow accents, white cards; dated return loop on each item */
+:root{--bg:#fffaeb;--card:#fff;--fg:#2b1d0e;--mut:#6f5b43;--line:#f3dfae;--or:#c2480a;--or2:#f97316;--yl:#ffd43b;--soft:#fff3c4;--ok:#176b35;color-scheme:light}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--fg);font:15px/1.5 Poppins,system-ui,sans-serif}
+.wrap{max-width:1040px;margin:auto;padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{background:linear-gradient(120deg,var(--yl),#ffaa2b 60%,var(--or2));border-radius:18px;padding:22px;display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:32px;line-height:1.2}h2{font-size:19px;margin:0 0 12px;color:var(--or)}h3{margin:0;font-size:16px}p{margin:2px 0}.mut{color:var(--mut)}
+.today{background:var(--card);border-radius:12px;padding:10px 16px;font-weight:600}.today small{display:block;color:var(--or);font-weight:600}
+.note{margin:10px 0 0;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}.stats div{background:var(--card);border:1px solid var(--line);border-bottom:5px solid var(--yl);border-radius:12px;padding:10px;font-size:12px}.stats b{display:block;font-size:26px;color:var(--or);font-variant-numeric:tabular-nums}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+button,input,select{font:inherit;min-height:48px;border-radius:10px}
+button{background:var(--or);color:#fff;border:2px solid var(--or);padding:8px 18px;cursor:pointer;font-weight:600}button:hover{filter:brightness(1.08)}
+nav button,.alt{background:var(--card);color:var(--fg);border-color:var(--line)}nav button[aria-current]{background:var(--yl);border-color:var(--or2)}
+input,select{background:var(--card);color:var(--fg);border:2px solid var(--line);padding:8px 12px;width:100%;min-width:0}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+label{display:block;font-weight:600;font-size:13px}label>*{margin-top:4px;font-weight:400}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--or2);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0;box-shadow:0 3px 12px #c2480a14}
+form.card{max-width:560px;gap:12px}.card img{height:150px;object-fit:cover;border-radius:10px}
+.tag{align-self:flex-start;border-radius:20px;padding:2px 12px;font-size:12px;font-weight:700;background:var(--soft)}.Returned{color:var(--ok);background:#dcf5e3}.Claim{color:#fff;background:var(--or)}
+.date{background:var(--soft);border-radius:8px;padding:6px 10px;font-weight:600;font-size:13px}
+.loop{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:11px;color:var(--mut)}.loop span{border-top:5px solid var(--line);padding-top:3px}.loop .on{border-color:var(--or2);color:var(--fg);font-weight:600}.loop small{display:block;font-weight:400}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px;align-items:end}
+#msg{position:sticky;bottom:12px;background:var(--fg);color:#fff;border-left:8px solid var(--yl);border-radius:10px;padding:12px 16px;margin-top:14px}
+footer{margin-top:26px;border-top:3px solid var(--yl);padding-top:14px;font-size:13px;color:var(--mut);display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+@media(max-width:520px){.stats{grid-template-columns:1fr 1fr}h1{font-size:26px}}
+</style>
+<div class="wrap">
+<header><div><h1>CampusReturn</h1><p>Lost and found for campus. Hand it in, search, claim, get it back.</p><p class="note">Prototype with example data. Nothing is sent or saved, so do not enter real personal details.</p></div><div class="today"><small>Today</small><span id="today"></span></div></header>
+<div class="stats" id="stats"></div>
+<nav id="nav"></nav>
+<main>
+<section data-v="board"><div class="filters"><input id="q" placeholder="Search item, ID or location" aria-label="Search"><select id="fc" aria-label="Category"></select><select id="fs" aria-label="Status"></select><label>Found on or after<input id="fd" type="date"></label></div><div id="list" class="grid"></div></section>
+<section data-v="found"><h2>Post a found item</h2><form id="post" class="card"><label>Item name<input id="pn" required></label><label>Category<select id="pc"></select></label><label>Where you found it<input id="pl" required></label><label>Date found<input id="pdt" type="date" required></label><label>Drop point<select id="pd"></select></label><label>Photo (optional, hide ID numbers)<input id="ph" type="file" accept="image/*"></label><button>Post item</button></form></section>
+<section data-v="lost"><h2>Report a lost item</h2><form id="lost" class="card"><label>What did you lose?<input id="ln" required></label><label>Category<select id="lc"></select></label><label>Last seen at<input id="ll" required></label><label>Date lost<input id="ldt" type="date" required></label><button>Save report and find matches</button></form><h2 style="margin-top:18px">Your reports and matches</h2><div id="reports" class="grid"></div></section>
+<section data-v="claim"><h2>Claim an item</h2><form id="claim" class="card"><label>Item ID<input id="cid" required placeholder="LF-101"></label><label>Your name<input id="cn" required></label><label>A detail only the owner would know<input id="cp" required></label><button>Send claim</button></form></section>
+<section data-v="staff"><h2>Drop-point staff</h2><p class="mut">Demo view. A real system would require a staff login.</p><div id="queue" class="grid"></div></section>
+<section data-v="help"><h2>How it works</h2><div class="grid"><div class="card"><h3>Found something?</h3><p>Post it, note the item ID and hand it in at the drop point you chose.</p></div><div class="card"><h3>Lost something?</h3><p>Search the board or file a report. Claim the item with a detail only you know.</p></div><div class="card"><h3>Collecting</h3><p>Show your university ID at the drop point. Staff check your detail and record the return.</p></div></div></section>
+</main>
+<div id="msg" role="status" hidden></div>
+<footer><span>INT335 Design Thinking, Project P04</span><button class="alt" id="reset">Reset demo data</button></footer>
+</div>
+<script>
+const $=i=>document.getElementById(i),CAT=['ID card','Laptop','Bottle','Document','Other'],DP=['Security desk','Library counter','Hostel guard desk'],STEP=['Posted','At drop point','Claim pending','Returned'],VIEWS={board:'Found items',found:'Post found',lost:'Report lost',claim:'Claim',staff:'Staff',help:'Help'};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)},TODAY=ago(0);
+const fmt=v=>new Date(v+'T00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+const seed=()=>[['LF-101','Student ID card','ID card','Block A corridor','Security desk',1],['LF-102','Steel water bottle','Bottle','Library reading hall','Library counter',1],['LF-103','Black laptop','Laptop','Classroom block','Security desk',2,{name:'Example student',proof:'Sticker on the lid'}],['LF-104','Document folder','Document','Mess entrance','Hostel guard desk',3]].map(([id,n,c,l,d,s,cl],k)=>{const a=[1,2,4,6][k];return{id,n,c,l,d,s,cl,found:ago(a),dates:[0,1,2,3].map(x=>x<=s?ago(Math.max(a-x,0)):'')}});
+let items=seed(),reports=[];
+function el(t,text,cls){const e=document.createElement(t);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+function say(t){$('msg').textContent=t;$('msg').hidden=false}
+function btn(t,f,cls){const b=el('button',t,cls);b.type='button';b.onclick=f;return b}
+function go(v){location.hash=v;show()}
+function show(){const v=VIEWS[location.hash.slice(1)]?location.hash.slice(1):'board';document.querySelectorAll('section[data-v]').forEach(s=>s.hidden=s.dataset.v!==v);$('nav').replaceChildren(...Object.entries(VIEWS).map(([k,t])=>{const b=btn(t,()=>{$('msg').hidden=true;go(k)});if(k===v)b.setAttribute('aria-current','page');return b}))}
+function card(i){const c=el('article','', 'card');if(i.img){const m=el('img');m.src=i.img;m.alt='Photo of '+i.n;c.append(m)}c.append(el('h3',i.id+' · '+i.n),el('span',STEP[i.s],'tag '+STEP[i.s].split(' ')[0]),el('p','Found on: '+fmt(i.found),'date'),el('p','Found at: '+i.l),el('p','Drop point: '+i.d));const lp=el('div','','loop');['Posted','Drop point','Claim','Returned'].forEach((t,k)=>{const x=el('span',t,k<=i.s?'on':'');if(i.dates[k])x.append(el('small',fmt(i.dates[k]).slice(0,6)));lp.append(x)});c.append(lp);return c}
+function claimBtn(i){return btn('This is mine',()=>{$('cid').value=i.id;go('claim');$('cn').focus()})}
+function draw(){const q=$('q').value.toLowerCase();
+const L=items.filter(i=>[i.id,i.n,i.l,i.d].join(' ').toLowerCase().includes(q)&&(!$('fc').value||i.c===$('fc').value)&&($('fs').value===''||i.s==$('fs').value)&&(!$('fd').value||i.found>=$('fd').value)).sort((a,b)=>b.found.localeCompare(a.found));
+$('stats').replaceChildren(...[['Items posted',items.length],['At drop point',items.filter(i=>i.s===1).length],['Claims pending',items.filter(i=>i.s===2).length],['Returned',items.filter(i=>i.s===3).length]].map(([t,n])=>{const d=el('div');d.append(el('b',String(n)),el('span',t));return d}));
+$('list').replaceChildren(...L.map(i=>{const c=card(i);if(i.s===1)c.append(claimBtn(i));return c}));if(!L.length)$('list').append(el('p','No items match. Clear the filters or report your item as lost.','mut'));
+$('reports').replaceChildren(...reports.map(r=>{const c=el('article','','card');c.append(el('h3',r.n),el('p',r.c+' · lost on '+fmt(r.date)+' · last seen at '+r.l));const m=items.filter(i=>i.c===r.c&&i.s<2&&i.found>=r.date);c.append(el('p',m.length?'Possible matches (same category, found on or after that date):':'No match yet. Check again later.'));m.forEach(i=>{c.append(el('p',i.id+' · '+i.n+' · '+STEP[i.s]));if(i.s===1)c.append(claimBtn(i))});return c}));if(!reports.length)$('reports').append(el('p','No reports yet. Save one above to see matches.','mut'));
+const Q=items.filter(i=>i.s===0||i.s===2);$('queue').replaceChildren(...Q.map(i=>{const c=card(i);if(i.s===0)c.append(btn('Mark as received',()=>{i.s=1;i.dates[1]=TODAY;say(i.id+' is now at the '+i.d+'.');draw()}));else{c.append(el('p','Claimant: '+i.cl.name),el('p','Owner detail: '+i.cl.proof),btn('Verified, record return',()=>{i.s=3;i.dates[3]=TODAY;say(i.id+' recorded as returned.');draw()}),btn('Reject claim',()=>{i.s=1;i.dates[2]='';delete i.cl;say(i.id+' is available to claim again.');draw()},'alt'))}return c}));if(!Q.length)$('queue').append(el('p','Nothing is waiting for staff action.','mut'))}
+const opts=(id,a,first)=>{if(first)$(id).add(new Option(first,''));a.forEach((x,k)=>$(id).add(new Option(x,id==='fs'?k:x)))};
+opts('fc',CAT,'All categories');opts('fs',STEP,'All statuses');opts('pc',CAT);opts('lc',CAT);opts('pd',DP);
+['q','fc','fs','fd'].forEach(i=>$(i).oninput=draw);
+$('post').onsubmit=e=>{e.preventDefault();const f=$('ph').files[0],i={id:'LF-'+(101+items.length),n:$('pn').value,c:$('pc').value,l:$('pl').value,d:$('pd').value,s:0,found:$('pdt').value,dates:[TODAY,'','','']};const done=()=>{items.push(i);e.target.reset();draw();go('board');say('Posted as '+i.id+'. Hand it in at the '+i.d+'.')};if(f){const r=new FileReader();r.onload=()=>{i.img=r.result;done()};r.onerror=done;r.readAsDataURL(f)}else done()};
+$('lost').onsubmit=e=>{e.preventDefault();reports.unshift({n:$('ln').value,c:$('lc').value,l:$('ll').value,date:$('ldt').value});e.target.reset();draw();say('Report saved. Matches are listed below.')};
+$('claim').onsubmit=e=>{e.preventDefault();const i=items.find(x=>x.id===$('cid').value.trim().toUpperCase());if(!i||i.s!==1){say(i?i.id+' cannot be claimed while its status is '+STEP[i.s]+'.':'No item has that ID. Check it on the Found items board.');return}i.s=2;i.dates[2]=TODAY;i.cl={name:$('cn').value,proof:$('cp').value};e.target.reset();draw();go('board');say('Claim sent for '+i.id+'. Visit the '+i.d+' to verify it.')};
+$('reset').onclick=()=>{items=seed();reports=[];document.querySelectorAll('form').forEach(f=>f.reset());$('q').value=$('fc').value=$('fs').value=$('fd').value='';draw();go('board');say('Demo data reset.')};
+$('today').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});['pdt','ldt','fd'].forEach(i=>$(i).max=TODAY);
+onhashchange=show;draw();show();
+</script>
